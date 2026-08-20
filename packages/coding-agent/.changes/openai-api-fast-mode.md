@@ -1,1 +1,1 @@
-- Added `/fast` support for eligible models using OpenAI API-key authentication.
+- Added `/fast` support for eligible models using OpenAI API-key authentication ([#1594](https://github.com/PrimeIntellect-ai/prime-agent/pull/1594) by [@joshkmartinez](https://github.com/joshkmartinez)).
