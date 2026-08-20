@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { fauxAssistantMessage } from "@earendil-works/pi-ai";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AgentSession } from "../../../src/core/agent-session.js";
 import { createAgentSession } from "../../../src/core/sdk.js";
@@ -48,6 +49,26 @@ describe("ENG-4620 fast mode settings", () => {
 		const { session: nextSession } = await createSession();
 		sessions.push(nextSession);
 		expect(nextSession.serviceTier).toBe("default");
+	});
+
+	it("passes Fast mode through an OpenAI API-key session", async () => {
+		harness = await createHarness({
+			api: "openai-responses",
+			provider: "openai",
+			models: [{ id: "gpt-5.4" }],
+		});
+		harness.session.setServiceTier("priority");
+		harness.setResponses([
+			(_context, options) => {
+				expect(options?.serviceTier).toBe("priority");
+				return fauxAssistantMessage("done");
+			},
+		]);
+
+		await harness.session.prompt("test");
+
+		expect(harness.session.serviceTier).toBe("priority");
+		expect(harness.settingsManager.getDefaultServiceTier()).toBe("priority");
 	});
 
 	it("persists the preference across settings manager restarts", async () => {
